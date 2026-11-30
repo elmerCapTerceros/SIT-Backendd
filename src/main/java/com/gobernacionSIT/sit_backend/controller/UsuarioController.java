@@ -2,6 +2,7 @@ package com.gobernacionSIT.sit_backend.controller;
 
 import com.gobernacionSIT.sit_backend.dto.request.RegistrarUsuarioRequest;
 import com.gobernacionSIT.sit_backend.dto.request.ActualizarPerfilRequest;
+import com.gobernacionSIT.sit_backend.dto.request.ActualizarUsuarioRequest;
 import com.gobernacionSIT.sit_backend.dto.response.UsuarioResponse;
 import com.gobernacionSIT.sit_backend.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -55,4 +56,19 @@ public class UsuarioController {
     public ResponseEntity<List<UsuarioResponse>> listarPorArea(@PathVariable String area) {
         return ResponseEntity.ok(usuarioService.listarPorArea(area));
     }
+
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    public ResponseEntity<List<UsuarioResponse>> listarTodos() {
+        return ResponseEntity.ok(usuarioService.listarTodos());
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    public ResponseEntity<UsuarioResponse> actualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody ActualizarUsuarioRequest request) {
+        return ResponseEntity.ok(usuarioService.actualizar(id, request));
+    }
+
 }

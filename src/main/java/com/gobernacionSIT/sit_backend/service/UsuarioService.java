@@ -2,6 +2,7 @@ package com.gobernacionSIT.sit_backend.service;
 
 import com.gobernacionSIT.sit_backend.dto.request.RegistrarUsuarioRequest;
 import com.gobernacionSIT.sit_backend.dto.request.ActualizarPerfilRequest;
+import com.gobernacionSIT.sit_backend.dto.request.ActualizarUsuarioRequest;
 import com.gobernacionSIT.sit_backend.dto.response.UsuarioResponse;
 
 import java.util.List;
@@ -21,4 +22,9 @@ public interface UsuarioService {
     List<UsuarioResponse> listarTecnicos();
 
     List<UsuarioResponse> listarPorArea(String area);
+
+    List<UsuarioResponse> listarTodos();
+
+    UsuarioResponse actualizar(Long id, ActualizarUsuarioRequest request);
+
 }
