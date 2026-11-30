@@ -2,6 +2,7 @@ package com.gobernacionSIT.sit_backend.service;
 
 import com.gobernacionSIT.sit_backend.dto.request.RegistrarUsuarioRequest;
 import com.gobernacionSIT.sit_backend.dto.request.ActualizarPerfilRequest;
+import com.gobernacionSIT.sit_backend.dto.request.ActualizarUsuarioRequest;
 import com.gobernacionSIT.sit_backend.dto.response.UsuarioResponse;
 import com.gobernacionSIT.sit_backend.entity.Rol;
 import com.gobernacionSIT.sit_backend.entity.Usuario;
@@ -133,4 +134,51 @@ public class UsuarioServiceImpl implements UsuarioService {
                 usuario.getCreatedAt()
         );
     }
-}
+
+    public List<UsuarioResponse> listarTodos() {
+        return usuarioRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+
+    @Override
+    @Transactional
+    public UsuarioResponse actualizar(Long id, ActualizarUsuarioRequest request) {
+        Usuario usuario = usuarioRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        if (request.getNombre() != null && !request.getNombre().isBlank()) {
+            usuario.setNombre(request.getNombre().trim());
+        }
+        if (request.getApellido() != null && !request.getApellido().isBlank()) {
+            usuario.setApellido(request.getApellido().trim());
+        }
+        if (request.getCargo() != null) {
+            usuario.setCargo(request.getCargo());
+        }
+        if (request.getTelefono() != null) {
+            usuario.setTelefono(request.getTelefono());
+        }
+        if (request.getArea() != null) {
+            usuario.setArea(request.getArea());
+        }
+        if (request.getUbicacionOficina() != null) {
+            usuario.setUbicacionOficina(request.getUbicacionOficina());
+        }
+
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            usuario.setPassword(passwordEncoder.encode(request.getPassword()));
+            usuario.setPrimerIngreso(true);
+        }
+
+        if (request.getNombreRol() != null && !request.getNombreRol().isBlank()) {
+            Rol rol = rolRepository.findByNombreRol(request.getNombreRol().trim().toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new BusinessException("Rol no válido"));
+         usuario.setRol(rol);
+        }
+
+        return mapToResponse(usuarioRepository.save(usuario));
+    }
+}   
