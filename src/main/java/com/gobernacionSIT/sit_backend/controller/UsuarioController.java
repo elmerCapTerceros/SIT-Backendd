@@ -7,10 +7,15 @@ import com.gobernacionSIT.sit_backend.dto.response.UsuarioResponse;
 import com.gobernacionSIT.sit_backend.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -61,6 +66,27 @@ public class UsuarioController {
     @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<List<UsuarioResponse>> listarTodos() {
         return ResponseEntity.ok(usuarioService.listarTodos());
+    }
+
+    @GetMapping("/page")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    public ResponseEntity<Page<UsuarioResponse>> listarTodosPaginado(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String rol) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La página debe ser >= 0 y el tamaño debe estar entre 1 y 100."
+            );
+        }
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Order.asc("nombre"), Sort.Order.asc("apellido"))
+        );
+        return ResponseEntity.ok(usuarioService.listarTodosPaginado(query, rol, pageable));
     }
 
     @PatchMapping("/{id}")
