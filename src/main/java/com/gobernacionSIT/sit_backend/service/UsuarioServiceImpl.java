@@ -11,6 +11,8 @@ import com.gobernacionSIT.sit_backend.exception.ResourceNotFoundException;
 import com.gobernacionSIT.sit_backend.repository.RolRepository;
 import com.gobernacionSIT.sit_backend.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -140,6 +142,15 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<UsuarioResponse> listarTodosPaginado(String query, String rol, Pageable pageable) {
+        String filtro = query == null || query.isBlank() ? null : query.trim();
+        String rolFiltro = rol == null || rol.isBlank() ? null : rol.trim();
+        return usuarioRepository.buscarPaginado(filtro, rolFiltro, pageable)
+                .map(this::mapToResponse);
     }
 
 
