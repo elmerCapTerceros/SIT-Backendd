@@ -122,6 +122,8 @@ La API usa JWT para proteger los endpoints. El flujo principal es:
 
 ## Endpoints principales
 
+La descripción de módulos, roles, tablas, componentes backend y flujos está en [Documentación de módulos](docs/MODULOS.md).
+
 ### Autenticación
 
 ```http
